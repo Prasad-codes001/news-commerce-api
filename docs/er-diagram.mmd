@@ -1,0 +1,105 @@
+erDiagram
+    USERS {
+        uuid id PK
+        varchar full_name
+        varchar email UK
+        text password_hash
+        char state_code
+        varchar role
+        timestamptz created_at
+    }
+    TAX_RATES {
+        uuid id PK
+        varchar name
+        numeric rate_percent UK
+        boolean active
+    }
+    PRODUCTS {
+        uuid id PK
+        varchar name
+        varchar slug UK
+        varchar product_type
+        numeric price
+        uuid tax_rate_id FK
+        boolean active
+    }
+    CARTS {
+        uuid id PK
+        uuid user_id FK
+        varchar status
+    }
+    CART_ITEMS {
+        uuid id PK
+        uuid cart_id FK
+        uuid product_id FK
+        integer quantity
+    }
+    ORDERS {
+        uuid id PK
+        varchar order_number UK
+        uuid user_id FK
+        varchar status
+        char billing_state_code
+        numeric subtotal
+        numeric total_amount
+    }
+    ORDER_ITEMS {
+        uuid id PK
+        uuid order_id FK
+        uuid product_id FK
+        varchar product_name
+        numeric unit_price
+        integer quantity
+        numeric tax_rate_percent
+        numeric line_total
+    }
+    PAYMENTS {
+        uuid id PK
+        uuid order_id FK_UK
+        varchar provider
+        varchar status
+        numeric amount
+        numeric refunded_amount
+    }
+    INVOICES {
+        uuid id PK
+        uuid order_id FK_UK
+        varchar invoice_number UK
+        varchar seller_gstin
+        char place_of_supply_state
+        numeric taxable_amount
+        numeric cgst_amount
+        numeric sgst_amount
+        numeric igst_amount
+        numeric total_amount
+    }
+    REFUNDS {
+        uuid id PK
+        uuid order_id FK
+        uuid payment_id FK
+        numeric amount
+        varchar status
+        varchar external_reference
+    }
+    ORDER_STATUS_HISTORY {
+        uuid id PK
+        uuid order_id FK
+        uuid changed_by FK
+        varchar from_status
+        varchar to_status
+        timestamptz created_at
+    }
+
+    USERS ||--o{ CARTS : owns
+    USERS ||--o{ ORDERS : places
+    USERS o|--o{ ORDER_STATUS_HISTORY : changes
+    TAX_RATES ||--o{ PRODUCTS : classifies
+    CARTS ||--o{ CART_ITEMS : contains
+    PRODUCTS ||--o{ CART_ITEMS : selected
+    ORDERS ||--|{ ORDER_ITEMS : snapshots
+    PRODUCTS o|--o{ ORDER_ITEMS : referenced_by
+    ORDERS ||--|| PAYMENTS : has
+    ORDERS ||--|| INVOICES : invoices
+    ORDERS ||--o{ REFUNDS : may_have
+    PAYMENTS ||--o{ REFUNDS : refunded_by
+    ORDERS ||--o{ ORDER_STATUS_HISTORY : tracks

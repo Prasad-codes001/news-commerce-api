@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1500" viewBox="0 0 1900 1500" role="img" aria-labelledby="title description">
+  <title id="title">Gujarati News backend entity relationship diagram</title>
+  <desc id="description">PostgreSQL entities and foreign-key relationships for users, carts, products, orders, payments, invoices, and refunds.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#52647a"/>
+    </marker>
+    <style>
+      .background { fill: #f6f8fb; }
+      .edge { fill: none; stroke: #52647a; stroke-width: 2.5; marker-end: url(#arrow); }
+      .edge-label { font: 15px Arial, sans-serif; fill: #34445a; }
+      .card { fill: #fff; stroke: #8b9bb0; stroke-width: 2; rx: 12; }
+      .head { fill: #17365d; }
+      .title { font: bold 21px Arial, sans-serif; fill: #fff; }
+      .field { font: 16px Consolas, monospace; fill: #182536; }
+      .legend { font: 16px Arial, sans-serif; fill: #34445a; }
+    </style>
+  </defs>
+  <rect class="background" width="1900" height="1500"/>
+
+  <g aria-label="Relationships">
+    <path class="edge" d="M400 160 H500"/>
+    <text class="edge-label" x="425" y="148">1 : many</text>
+    <path class="edge" d="M830 160 H980"/>
+    <text class="edge-label" x="855" y="148">1 : many</text>
+    <path class="edge" d="M1470 250 H1410 V330 H1160 V280"/>
+    <text class="edge-label" x="1240" y="320">product : cart items</text>
+    <path class="edge" d="M1665 470 V300"/>
+    <text class="edge-label" x="1680" y="395">1 : many</text>
+    <path class="edge" d="M300 310 V410 H690 V470"/>
+    <text class="edge-label" x="430" y="400">user : orders</text>
+    <path class="edge" d="M500 600 H480 V850 H250 V900"/>
+    <text class="edge-label" x="265" y="840">order : items</text>
+    <path class="edge" d="M1860 260 H1880 V820 H460 V1050"/>
+    <text class="edge-label" x="1110" y="808">product snapshot reference</text>
+    <path class="edge" d="M690 750 V820 H740 V900"/>
+    <text class="edge-label" x="705" y="805">1 : 1</text>
+    <path class="edge" d="M880 610 H1020 V860 H1255 V900"/>
+    <text class="edge-label" x="1030" y="845">1 : 1</text>
+    <path class="edge" d="M880 700 H1450 V800 H1685 V900"/>
+    <text class="edge-label" x="1250" y="788">1 : many</text>
+    <path class="edge" d="M850 750 H920 V1240 H830 V1270"/>
+    <text class="edge-label" x="930" y="1220">1 : many</text>
+    <path class="edge" d="M920 1000 H950 V840 H1880 V1030 H1860"/>
+    <text class="edge-label" x="1450" y="828">payment : refunds</text>
+    <path class="edge" d="M1480 180 H1340"/>
+    <text class="edge-label" x="1350" y="168">many : 1</text>
+  </g>
+
+  <g aria-label="Users">
+    <rect class="card" x="40" y="70" width="360" height="240"/>
+    <path class="head" d="M52 70 H388 Q400 70 400 82 V112 H40 V82 Q40 70 52 70Z"/>
+    <text class="title" x="60" y="99">USERS</text>
+    <text class="field" x="60" y="145">id PK</text>
+    <text class="field" x="60" y="174">email UNIQUE</text>
+    <text class="field" x="60" y="203">password_hash</text>
+    <text class="field" x="60" y="232">state_code, role</text>
+    <text class="field" x="60" y="261">created_at, updated_at</text>
+  </g>
+  <g aria-label="Carts">
+    <rect class="card" x="500" y="70" width="330" height="190"/>
+    <path class="head" d="M512 70 H818 Q830 70 830 82 V112 H500 V82 Q500 70 512 70Z"/>
+    <text class="title" x="520" y="99">CARTS</text>
+    <text class="field" x="520" y="145">id PK</text>
+    <text class="field" x="520" y="174">user_id FK</text>
+    <text class="field" x="520" y="203">status, timestamps</text>
+  </g>
+  <g aria-label="Cart items">
+    <rect class="card" x="980" y="70" width="360" height="210"/>
+    <path class="head" d="M992 70 H1328 Q1340 70 1340 82 V112 H980 V82 Q980 70 992 70Z"/>
+    <text class="title" x="1000" y="99">CART_ITEMS</text>
+    <text class="field" x="1000" y="145">id PK</text>
+    <text class="field" x="1000" y="174">cart_id FK</text>
+    <text class="field" x="1000" y="203">product_id FK</text>
+    <text class="field" x="1000" y="232">quantity (1..99)</text>
+  </g>
+  <g aria-label="Products">
+    <rect class="card" x="1470" y="70" width="390" height="230"/>
+    <path class="head" d="M1482 70 H1848 Q1860 70 1860 82 V112 H1470 V82 Q1470 70 1482 70Z"/>
+    <text class="title" x="1490" y="99">PRODUCTS</text>
+    <text class="field" x="1490" y="145">id PK, slug UNIQUE</text>
+    <text class="field" x="1490" y="174">name, product_type</text>
+    <text class="field" x="1490" y="203">price NUMERIC</text>
+    <text class="field" x="1490" y="232">tax_rate_id FK</text>
+    <text class="field" x="1490" y="261">active, timestamps</text>
+  </g>
+  <g aria-label="Tax rates">
+    <rect class="card" x="1470" y="470" width="390" height="190"/>
+    <path class="head" d="M1482 470 H1848 Q1860 470 1860 482 V512 H1470 V482 Q1470 470 1482 470Z"/>
+    <text class="title" x="1490" y="499">TAX_RATES</text>
+    <text class="field" x="1490" y="545">id PK</text>
+    <text class="field" x="1490" y="574">rate_percent UNIQUE</text>
+    <text class="field" x="1490" y="603">name, active</text>
+  </g>
+  <g aria-label="Orders">
+    <rect class="card" x="500" y="470" width="380" height="280"/>
+    <path class="head" d="M512 470 H868 Q880 470 880 482 V512 H500 V482 Q500 470 512 470Z"/>
+    <text class="title" x="520" y="499">ORDERS</text>
+    <text class="field" x="520" y="545">id PK</text>
+    <text class="field" x="520" y="574">order_number UNIQUE</text>
+    <text class="field" x="520" y="603">user_id FK, status</text>
+    <text class="field" x="520" y="632">billing/seller state</text>
+    <text class="field" x="520" y="661">subtotal, tax amounts</text>
+    <text class="field" x="520" y="690">total_amount, timestamps</text>
+  </g>
+  <g aria-label="Order items">
+    <rect class="card" x="40" y="900" width="420" height="310"/>
+    <path class="head" d="M52 900 H448 Q460 900 460 912 V942 H40 V912 Q40 900 52 900Z"/>
+    <text class="title" x="60" y="929">ORDER_ITEMS</text>
+    <text class="field" x="60" y="975">id PK, order_id FK</text>
+    <text class="field" x="60" y="1004">product_id FK (nullable)</text>
+    <text class="field" x="60" y="1033">product_name snapshot</text>
+    <text class="field" x="60" y="1062">unit_price, quantity</text>
+    <text class="field" x="60" y="1091">tax_rate_percent snapshot</text>
+    <text class="field" x="60" y="1120">taxable_amount</text>
+    <text class="field" x="60" y="1149">CGST, SGST, IGST, line_total</text>
+  </g>
+  <g aria-label="Payments">
+    <rect class="card" x="560" y="900" width="360" height="240"/>
+    <path class="head" d="M572 900 H908 Q920 900 920 912 V942 H560 V912 Q560 900 572 900Z"/>
+    <text class="title" x="580" y="929">PAYMENTS</text>
+    <text class="field" x="580" y="975">id PK</text>
+    <text class="field" x="580" y="1004">order_id FK UNIQUE</text>
+    <text class="field" x="580" y="1033">provider, status</text>
+    <text class="field" x="580" y="1062">amount, refunded_amount</text>
+    <text class="field" x="580" y="1091">provider_reference</text>
+  </g>
+  <g aria-label="Invoices">
+    <rect class="card" x="1060" y="900" width="390" height="330"/>
+    <path class="head" d="M1072 900 H1438 Q1450 900 1450 912 V942 H1060 V912 Q1060 900 1072 900Z"/>
+    <text class="title" x="1080" y="929">INVOICES</text>
+    <text class="field" x="1080" y="975">id PK, order_id FK UNIQUE</text>
+    <text class="field" x="1080" y="1004">invoice_number UNIQUE</text>
+    <text class="field" x="1080" y="1033">seller/buyer details</text>
+    <text class="field" x="1080" y="1062">place_of_supply_state</text>
+    <text class="field" x="1080" y="1091">taxable_amount</text>
+    <text class="field" x="1080" y="1120">CGST, SGST, IGST</text>
+    <text class="field" x="1080" y="1149">total_amount, issued_at</text>
+  </g>
+  <g aria-label="Refunds">
+    <rect class="card" x="1510" y="900" width="350" height="270"/>
+    <path class="head" d="M1522 900 H1848 Q1860 900 1860 912 V942 H1510 V912 Q1510 900 1522 900Z"/>
+    <text class="title" x="1530" y="929">REFUNDS</text>
+    <text class="field" x="1530" y="975">id PK</text>
+    <text class="field" x="1530" y="1004">order_id FK</text>
+    <text class="field" x="1530" y="1033">payment_id FK</text>
+    <text class="field" x="1530" y="1062">amount, status</text>
+    <text class="field" x="1530" y="1091">external_reference</text>
+  </g>
+  <g aria-label="Order status history">
+    <rect class="card" x="560" y="1270" width="540" height="190"/>
+    <path class="head" d="M572 1270 H1088 Q1100 1270 1100 1282 V1312 H560 V1282 Q560 1270 572 1270Z"/>
+    <text class="title" x="580" y="1299">ORDER_STATUS_HISTORY</text>
+    <text class="field" x="580" y="1345">id PK, order_id FK, changed_by FK</text>
+    <text class="field" x="580" y="1374">from_status, to_status, note</text>
+    <text class="field" x="580" y="1403">created_at</text>
+  </g>
+  <text class="legend" x="40" y="1465">PK = primary key · FK = foreign key · UNIQUE = unique constraint · Monetary fields use NUMERIC</text>
+</svg>
