@@ -7,8 +7,8 @@ An Express and PostgreSQL REST API foundation for digital Gujarati news products
 - Implements customer registration/login, products, carts, checkout, order states, simulated payments, GST breakdown/invoices, and refunds.
 - The catalog currently supports digital subscriptions and digital issues; physical delivery and shipping addresses are not implemented.
 - Payments are simulated. No payment gateway is contacted, and a refund is only marked processed after an administrator records an external transfer reference.
-- This is a learning/internship backend, not a tax or legal determination. Seller GSTIN, exact product tax classification, invoice wording, and financial-year numbering must be checked with the registered business/accountant before production. `SELLER_GSTIN` is optional locally and invoices will omit it until configured.
-- No frontend pages are included. WCAG 2.1 AA is therefore not claimed; apply and test that requirement when a frontend is built.
+- GST calculations are an implementation example, not a tax or legal determination. The local setup has no registered seller GSTIN, so invoices omit the seller GSTIN until `SELLER_GSTIN` is configured. Seed rates and product tax classifications are examples; verify them with the registered business/accountant. State is taken from the user's submitted registration state and is not address-verified. Verify the GSTIN, place of supply, applicable rates/classifications, invoice numbering period, and statutory invoice/credit-note rules before production.
+- No frontend was developed. **WCAG 2.1 AA was not applied or tested** because there are no frontend pages; apply and test that requirement if a frontend is built.
 
 ## Requirements
 
@@ -83,7 +83,7 @@ The initial migration is `src/db/migrations/001_initial_schema.sql`. Tables are:
 
 Money is stored as `numeric`; catalog prices are treated as pre-GST taxable amounts. Monetary arithmetic in application workflows is done in integer paise and formatted to two decimals. Order item rows snapshot product name, unit price, quantity, and GST rate so later product changes do not rewrite history. PostgreSQL sequences allocate unique order and invoice numbers; gaps after rolled-back transactions are expected, while invoices and their orders are committed together.
 
-The seed currently creates sample 5% and 18% rates and two digital products. Change product-to-rate assignments only after verifying the applicable GST classification.
+The seed currently creates sample 5%, 12%, and 18% rates and two digital products. Change product-to-rate assignments only after verifying the applicable GST classification.
 
 ## API
 
@@ -137,7 +137,7 @@ pending -> cancelled (before payment)
 
 Payment simulation changes `pending` to `confirmed`. Only admins can move orders into processing/completed. Refunds use `requested -> approved|rejected -> processed`; processing requires an admin-entered external transfer reference and updates payment/order refund totals atomically. Requested and approved refunds reserve refundable balance to prevent concurrent over-refunds.
 
-GST uses each product’s configured rate. When buyer and seller state codes match, tax is split into CGST and SGST; otherwise the total is IGST. The invoice is persisted in the checkout transaction. The business must verify rates, state/address evidence, GSTIN, invoice-numbering period, and statutory invoice/credit-note rules before production use.
+GST uses each product’s configured rate. When buyer and seller state codes match, tax is split into CGST and SGST; otherwise the total is IGST. The invoice is persisted in the checkout transaction. The seller GSTIN is optional for local development, so a missing value produces an invoice without it; such an invoice must not be treated as a complete statutory tax invoice. The application does not validate GSTIN registration, verify a buyer's address, determine legal tax classification, or implement statutory credit notes. Confirm those details and the required financial-year numbering with the registered business/accountant before production use.
 
 ## Admin access
 
@@ -161,8 +161,18 @@ The Node.js test runner creates/uses an isolated `guj_news_test` schema in the c
 
 The suite covers GST calculations, order transitions, validation/authentication, products/cart, concurrent invoice numbering via independent checkouts, checkout, simulated payment, refund limits, and manual refund recording.
 
-For the internship test-run screenshot, run `npm test` in PowerShell and capture the actual output showing the final pass/fail summary (Windows `Win+Shift+S`). Do not include `.env` or credentials in the capture.
+The test-run screenshot is saved as [docs/test_run.png](docs/test_run.png). It shows the actual `npm test` output, including the final pass/fail summary (6 passed, 0 failed). To reproduce the evidence, run `npm test` in PowerShell from the project root. Keep `.env`, passwords, and bearer tokens out of screenshots.
 
 ## ER diagram
 
 The editable Mermaid source is [docs/er-diagram.mmd](docs/er-diagram.mmd), with a matching SVG image at [docs/er-diagram.svg](docs/er-diagram.svg).
+
+## Submission deliverables
+
+- **GitHub repository:** [Prasad-codes001/news-commerce-api](https://github.com/Prasad-codes001/news-commerce-api)
+- **ER diagram image:** [docs/er-diagram.svg](docs/er-diagram.svg)
+- **Editable ER diagram source:** [docs/er-diagram.mmd](docs/er-diagram.mmd)
+- **Test-run screenshot:** [docs/test_run.png](docs/test_run.png)
+- **Project documentation:** this `README.md`
+
+The committed `.env.example` contains placeholders only. Do not commit the local `.env` file or real credentials.
